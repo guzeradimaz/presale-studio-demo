@@ -1,0 +1,1026 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Бот PRESALE STUDIO · демо</title>
+<meta name="description" content="Демо-концепт Telegram-бота для студии детейлинга: запись, прайс и фотоотчёт до/после перед выдачей машины.">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+:root{
+  --chat-bg:#0F1114;
+  --in:#1F2226;
+  --out:#3A2F1A;
+  --out-meta:#C9A866;
+  --kb:rgba(255,255,255,.075);
+  --kb-hover:rgba(255,255,255,.12);
+  --head:#16181B;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--text);font:400 15px/1.4 var(--font);-webkit-font-smoothing:antialiased;
+  display:flex;flex-direction:column;min-height:100dvh;height:100dvh;overflow:hidden}
+button{font:inherit;color:inherit}
+a{color:inherit}
+
+/* ---------- ribbon + toolbar ---------- */
+.ribbon{flex:none;display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;
+  padding:7px var(--pad);background:#1A1711;border-bottom:1px solid #2E2818;font-size:12.5px;color:#D9CBA8;text-align:center}
+.ribbon a{color:var(--accent);text-decoration:none;font-weight:600;white-space:nowrap}
+.ribbon a:hover{text-decoration:underline}
+.toolbar{flex:none;display:flex;align-items:center;justify-content:center;gap:10px;padding:10px var(--pad)}
+.seg{display:flex;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:3px}
+.seg button{height:34px;padding:0 14px;border:0;border-radius:9px;background:transparent;color:var(--text2);
+  font:600 13px/1 var(--font);cursor:pointer;position:relative;white-space:nowrap}
+.seg button.on{background:var(--surface2);color:var(--text);box-shadow:inset 0 0 0 1px var(--line)}
+.seg .badge{display:none;margin-left:6px;vertical-align:1px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;
+  background:var(--accent);color:var(--accent-ink);font:700 10px/16px var(--font)}
+.seg .badge.show{display:inline-block}
+.play{height:40px;padding:0 16px;border-radius:12px;border:0;background:var(--accent);color:var(--accent-ink);
+  font:700 13.5px/1 var(--font);cursor:pointer;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.play svg{width:12px;height:12px}
+.play.stop{background:var(--surface2);color:var(--text);border:1px solid var(--line)}
+.play .short{display:none}
+
+/* ---------- stage ---------- */
+.stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:56px;padding:4px 24px 24px}
+.aside{width:320px;flex:none;align-self:center}
+.aside .kicker{font:600 11px/1 var(--font);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:14px}
+.aside h1{font:600 22px/1.25 var(--font-head);margin:0 0 14px;letter-spacing:-.01em}
+.aside p{color:var(--text2);margin:0 0 18px;font-size:14.5px}
+.aside ol{margin:0 0 20px;padding:0;list-style:none;counter-reset:s}
+.aside li{counter-increment:s;position:relative;padding:0 0 12px 34px;color:var(--text2);font-size:14px}
+.aside li b{color:var(--text);font-weight:600}
+.aside li::before{content:counter(s);position:absolute;left:0;top:-1px;width:22px;height:22px;border-radius:7px;
+  background:var(--surface2);border:1px solid var(--line);color:var(--accent);font:600 11px/21px var(--font-head);text-align:center}
+.aside .hint{font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:14px}
+
+.phone{position:relative;width:400px;height:min(820px,calc(100dvh - 150px));min-height:620px;flex:none;
+  border-radius:46px;background:#050506;padding:10px;border:1px solid #2A2D32}
+.screen{position:relative;width:100%;height:100%;border-radius:37px;overflow:hidden;overflow:clip;background:var(--chat-bg);
+  display:flex;flex-direction:column;isolation:isolate}
+.sbar{flex:none;height:34px;display:flex;align-items:center;justify-content:space-between;padding:4px 28px 0 32px;
+  font:600 13.5px/1 var(--font);background:var(--head)}
+.sbar .ic{display:flex;gap:6px;align-items:center}
+.sbar svg{display:block}
+
+/* ---------- chat header ---------- */
+.head{flex:none;height:56px;display:flex;align-items:center;gap:10px;padding:0 6px 0 4px;background:var(--head);
+  border-bottom:1px solid #202328;z-index:3}
+.icon-btn{width:40px;height:40px;border:0;background:transparent;border-radius:20px;display:grid;place-items:center;cursor:pointer;color:var(--text2);flex:none}
+.icon-btn:hover{background:rgba(255,255,255,.06)}
+.icon-btn svg{width:22px;height:22px}
+.ava{width:40px;height:40px;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--accent);
+  color:var(--accent-ink);font:700 12.5px/1 var(--font-head);letter-spacing:-.02em}
+.ava.m{background:#2B3A33;color:#BFE6CF}
+.who{flex:1;min-width:0}
+.who .n{font:600 14px/1.2 var(--font-head);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:6px}
+.who .n .tag{font:600 10px/1 var(--font);padding:3px 6px;border-radius:6px;background:#26302B;color:#9FD8B8;letter-spacing:.02em}
+.who .s{font-size:12.5px;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.who .s.typing{color:var(--accent)}
+
+/* ---------- chat log ---------- */
+.chats{flex:1;min-height:0;position:relative}
+.log{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;padding:10px 10px 12px;display:flex;flex-direction:column;
+  scrollbar-width:thin;scrollbar-color:#2A2D32 transparent;
+  background-color:var(--chat-bg);
+  background-image:radial-gradient(rgba(242,179,61,.045) 1px,transparent 1.2px),radial-gradient(120% 60% at 50% 0%,rgba(242,179,61,.05),transparent 60%);
+  background-size:18px 18px,100% 100%}
+.log[hidden]{display:none}
+.log>.spacer{flex:1}
+.log>.spacer:has(+ .intro){display:none}
+.pill{align-self:center;margin:8px 0;padding:5px 11px;border-radius:12px;background:rgba(30,33,37,.92);color:var(--text2);
+  font:600 12px/1.2 var(--font);display:flex;align-items:center;gap:8px;max-width:90%;text-align:center}
+.pill .spin{width:12px;height:12px;border-radius:50%;border:2px solid #4A4E55;border-top-color:var(--accent);animation:rot .9s linear infinite;flex:none}
+.pill .dot{width:7px;height:7px;border-radius:50%;background:var(--ok);flex:none}
+@keyframes rot{to{transform:rotate(360deg)}}
+
+.row{display:flex;flex-direction:column;margin-top:3px;max-width:88%;animation:pop .22s ease-out}
+.row.in{align-self:flex-start}
+.row.out{align-self:flex-end;align-items:flex-end}
+.row.gap{margin-top:10px}
+.row.wide{width:88%}
+.row.wide .bub{align-self:stretch}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.bub{position:relative;padding:7px 11px 7px 12px;border-radius:16px;background:var(--in);word-wrap:break-word;overflow-wrap:anywhere;font-size:14.8px;line-height:1.42}
+.in .bub{border-bottom-left-radius:5px}
+.out .bub{background:var(--out);border-bottom-right-radius:5px}
+.bub b{font-weight:700}
+.bub .muted{color:var(--muted)}
+.bub p{margin:0}
+.bub p+p{margin-top:8px}
+.meta{float:right;margin:7px -3px -4px 10px;font-size:11.5px;color:var(--muted);display:inline-flex;align-items:center;gap:3px;line-height:1;position:relative;top:2px}
+.out .meta{color:var(--out-meta)}
+.meta svg{width:16px;height:11px}
+.bub .lnk{color:var(--accent);text-decoration:none;cursor:pointer;border-bottom:1px solid rgba(242,179,61,.35)}
+.bub.media{padding:3px;overflow:hidden}
+.bub.media .cap{padding:6px 8px 4px}
+.bub.media .meta.ov{position:absolute;right:9px;bottom:9px;margin:0;top:auto;padding:4px 7px;border-radius:9px;background:rgba(0,0,0,.55);color:#fff}
+
+.typing{align-self:flex-start;margin-top:8px;background:var(--in);border-radius:16px;border-bottom-left-radius:5px;padding:12px 14px;display:flex;gap:4px}
+.typing i{width:7px;height:7px;border-radius:50%;background:#8B9097;animation:blink 1.1s infinite}
+.typing i:nth-child(2){animation-delay:.18s}.typing i:nth-child(3){animation-delay:.36s}
+@keyframes blink{0%,60%,100%{opacity:.25;transform:translateY(0)}30%{opacity:1;transform:translateY(-2px)}}
+
+/* album */
+.album{display:grid;gap:2px;border-radius:13px;overflow:hidden;width:100%}
+.album.n1{grid-template-columns:1fr}
+.album.n2{grid-template-columns:1fr 1fr}
+.album.n3{grid-template-columns:1fr 1fr}
+.album.n3 .ph:first-child{grid-column:1/3;aspect-ratio:16/9}
+.album.n4{grid-template-columns:1fr 1fr}
+.ph{position:relative;aspect-ratio:1/1;background:#26292E;cursor:zoom-in;overflow:hidden;border:0;padding:0;display:block;width:100%}
+.album.n1 .ph{aspect-ratio:4/3}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph .tg{position:absolute;left:7px;top:7px;padding:4px 7px;border-radius:7px;background:rgba(10,11,13,.72);color:#fff;font:700 10.5px/1 var(--font);letter-spacing:.06em}
+.ph .tg.after{background:var(--accent);color:var(--accent-ink)}
+.ph.zoom img{transform:scale(1.3);transform-origin:40% 60%}
+
+/* compare */
+.cmp{position:relative;aspect-ratio:4/3;border-radius:13px;overflow:hidden;background:#222;touch-action:pan-y;user-select:none;--p:50%}
+.cmp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.cmp .b{clip-path:inset(0 calc(100% - var(--p)) 0 0)}
+.cmp .ln{position:absolute;top:0;bottom:0;left:var(--p);width:2px;margin-left:-1px;background:#fff;pointer-events:none}
+.cmp .kn{position:absolute;top:50%;left:var(--p);width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:#fff;color:#111;
+  display:grid;place-items:center;pointer-events:none}
+.cmp .kn svg{width:18px;height:18px}
+.cmp .l{position:absolute;bottom:8px;padding:4px 7px;border-radius:7px;font:700 10.5px/1 var(--font);letter-spacing:.06em;pointer-events:none}
+.cmp .l.lb{left:8px;background:rgba(10,11,13,.72)}
+.cmp .l.la{right:8px;background:var(--accent);color:var(--accent-ink)}
+.cmp input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0}
+
+/* cards inside bubbles */
+.card-t{font:600 13px/1.3 var(--font-head);margin:2px 0 8px;letter-spacing:-.005em}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:5px 12px;font-size:14px;margin:2px 0 4px}
+.kv dt{color:var(--muted)}
+.kv dd{margin:0;text-align:right;font-weight:600}
+.note{margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.07);font-size:13px;color:var(--text2)}
+.foot{font-size:12px;color:var(--muted);margin-top:6px}
+.tl{list-style:none;margin:4px 0 2px;padding:0}
+.tl li{position:relative;padding:0 0 12px 24px;font-size:14px}
+.tl li:last-child{padding-bottom:2px}
+.tl li::before{content:"";position:absolute;left:4px;top:5px;width:10px;height:10px;border-radius:50%;background:var(--ok)}
+.tl li::after{content:"";position:absolute;left:8px;top:17px;bottom:-1px;width:2px;background:rgba(79,191,127,.35)}
+.tl li:last-child::after{display:none}
+.tl li.now::before{background:var(--accent);box-shadow:0 0 0 3px rgba(242,179,61,.22)}
+.tl li.now::after,.tl li.wait::after{background:#33373D}
+.tl li.wait::before{background:transparent;border:2px solid #4A4F57;width:10px;height:10px;box-sizing:border-box}
+.tl li .t{float:right;color:var(--muted);font-size:12.5px}
+.tl li.now .t{color:var(--accent)}
+.tl li.wait{color:var(--muted)}
+.ck{list-style:none;margin:6px 0 2px;padding:0}
+.ck li{padding:3px 0 3px 24px;position:relative;font-size:14.3px}
+.ck li::before{content:"";position:absolute;left:0;top:6px;width:16px;height:16px;border-radius:5px;background:var(--ok) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.3l2.6 2.5L12 5.3' fill='none' stroke='%230D0E10' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px no-repeat}
+.ck li.no{color:var(--muted)}
+.ck li.no::before{background:transparent;border:2px solid #4A4F57}
+.price{width:100%;border-collapse:collapse;font-size:13.3px;margin:2px 0}
+.price th{font:600 10.5px/1 var(--font);color:var(--muted);text-transform:uppercase;letter-spacing:.06em;text-align:right;padding:0 0 7px 6px}
+.price th:first-child{text-align:left;padding-left:0}
+.price td{padding:6px 0 6px 6px;border-top:1px solid rgba(255,255,255,.06);text-align:right;font-weight:600;white-space:nowrap}
+.price td:first-child{text-align:left;padding-left:0;font-weight:500;white-space:normal;color:var(--text2)}
+.map{position:relative;height:150px;border-radius:12px;overflow:hidden;background:#1A1D21;margin:1px 0 4px}
+.map svg{position:absolute;inset:0;width:100%;height:100%}
+.map .pin{position:absolute;left:58%;top:44%;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center}
+.map .pin span{background:var(--accent);color:var(--accent-ink);font:700 11px/1 var(--font);padding:6px 8px;border-radius:8px;white-space:nowrap}
+.map .pin i{width:2px;height:12px;background:var(--accent)}
+.map .pin b{width:8px;height:8px;border-radius:50%;background:var(--accent);margin-top:-2px}
+
+/* inline keyboard */
+.kb{display:flex;flex-direction:column;gap:4px;margin-top:4px;width:100%}
+.kb .r{display:flex;gap:4px}
+.kb button{flex:1 1 0;min-width:0;min-height:40px;padding:8px 6px;border:0;border-radius:11px;background:var(--kb);
+  color:var(--text);font:600 13.6px/1.2 var(--font);cursor:pointer;position:relative;transition:background .15s}
+.kb button:hover{background:var(--kb-hover)}
+.kb button.tap{background:rgba(242,179,61,.28)}
+.kb button .ext{position:absolute;right:7px;top:7px;width:9px;height:9px;opacity:.6}
+.kb button.ckb{display:flex;align-items:center;gap:10px;text-align:left;font-weight:500}
+.kb button.ckb i{width:18px;height:18px;flex:none;border-radius:5px;border:2px solid #5A5F67}
+.kb button.ckb.on i{border:0;background:var(--ok) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.3l2.6 2.5L12 5.3' fill='none' stroke='%230D0E10' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/18px no-repeat}
+.kb.done button{opacity:.45;cursor:default;background:rgba(255,255,255,.05)}
+.kb.done button.picked{opacity:1;background:rgba(242,179,61,.16);color:#F5D899}
+.kb button.star{font-size:15px}
+.kb button.star b{color:var(--accent)}
+
+/* intro card for empty chat */
+.intro{align-self:center;margin:auto 8px;max-width:300px;background:rgba(28,31,35,.95);border-radius:18px;overflow:hidden;text-align:left}
+.intro img{width:100%;height:150px;object-fit:cover;display:block}
+.intro div{padding:12px 14px 14px}
+.intro h3{margin:0 0 6px;font:600 13.5px/1.3 var(--font-head)}
+.intro p{margin:0;font-size:13.8px;color:var(--text2)}
+
+/* ---------- bottom ---------- */
+.chips{flex:none;display:none;gap:6px;padding:8px 10px 2px;overflow-x:auto;background:var(--head);scrollbar-width:none;border-top:1px solid #202328}
+.chips.show{display:flex}
+.chips button{flex:none;height:34px;padding:0 12px;border-radius:17px;border:1px solid #3A3220;background:#211D14;color:#F0D48F;font:600 13px/1 var(--font);cursor:pointer;white-space:nowrap}
+.bar{flex:none;display:flex;align-items:flex-end;gap:6px;padding:8px 8px 10px;background:var(--head);border-top:1px solid #202328}
+.chips.show+.bar{border-top:0}
+.menu-btn{height:38px;padding:0 12px 0 10px;border-radius:19px;border:0;background:var(--accent);color:var(--accent-ink);
+  font:700 13px/1 var(--font);display:flex;align-items:center;gap:6px;cursor:pointer;flex:none}
+.menu-btn svg{width:16px;height:16px}
+.field{flex:1;min-width:0;height:38px;border-radius:19px;background:var(--surface2);border:1px solid #2A2E33;display:flex;align-items:center;padding:0 14px}
+.field input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--text);font:500 14.5px/1 var(--font)}
+.field input::placeholder{color:#6F747B}
+.send{width:38px;height:38px;border-radius:50%;border:0;display:grid;place-items:center;cursor:pointer;flex:none;background:transparent;color:#6F747B}
+.send.on{background:var(--accent);color:var(--accent-ink)}
+.send svg{width:19px;height:19px}
+.startbar{flex:none;padding:10px 12px 12px;background:var(--head);border-top:1px solid #202328;display:none}
+.startbar.show{display:block}
+.startbar+.bar{display:none}
+.startbar:not(.show)+.bar{display:flex}
+.startbar .btn{height:46px;font-size:14px;letter-spacing:.08em;text-transform:uppercase}
+
+/* commands popup */
+.cmds{position:absolute;left:8px;bottom:62px;width:250px;background:#1E2125;border:1px solid #2C3036;border-radius:14px;padding:6px;z-index:6;display:none}
+.cmds.show{display:block}
+.cmds button{display:flex;width:100%;align-items:baseline;gap:10px;border:0;background:transparent;padding:9px 10px;border-radius:9px;cursor:pointer;text-align:left}
+.cmds button:hover{background:rgba(255,255,255,.06)}
+.cmds code{font:600 13px/1 ui-monospace,Menlo,monospace;color:var(--accent);min-width:80px}
+.cmds span{font-size:13.5px;color:var(--text2)}
+
+/* viewer */
+.viewer{position:absolute;inset:0;z-index:20;background:#050506;display:none;flex-direction:column}
+.viewer.show{display:flex;animation:fade .18s ease-out}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.viewer .vt{flex:none;height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 8px 0 16px;color:#fff;font:600 14px/1 var(--font)}
+.viewer .vt .icon-btn{color:#fff}
+.viewer .vi{flex:1;min-height:0;position:relative;display:flex;align-items:center;justify-content:center;touch-action:pan-y}
+.viewer .vi img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.viewer .nav{position:absolute;top:0;bottom:0;width:30%;border:0;background:transparent;cursor:pointer}
+.viewer .nav.p{left:0}.viewer .nav.n{right:0}
+.viewer .vc{flex:none;padding:12px 18px 20px;color:#ddd;font-size:14px;min-height:56px}
+.viewer .vc b{color:#fff}
+
+/* picker sheet */
+.sheet-bg{position:absolute;inset:0;z-index:15;background:rgba(0,0,0,.5);display:none}
+.sheet-bg.show{display:block;animation:fade .15s}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:16;background:#17191C;border-radius:20px 20px 0 0;padding:8px 12px 14px;
+  transform:translateY(105%);transition:transform .25s ease,visibility 0s .25s;visibility:hidden;max-height:80%;display:flex;flex-direction:column}
+.sheet.show{transform:none;visibility:visible;transition:transform .25s ease}
+.sheet .grab{width:38px;height:4px;border-radius:2px;background:#3A3E44;margin:0 auto 10px}
+.sheet .sh{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.sheet .sh b{font:600 13.5px/1.2 var(--font-head)}
+.sheet .sh span{font-size:12.5px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;overflow-y:auto;min-height:0;border-radius:10px}
+.grid button{position:relative;aspect-ratio:1;border:0;padding:0;background:#222;cursor:pointer;overflow:hidden}
+.grid img{width:100%;height:100%;object-fit:cover;display:block}
+.grid button i{position:absolute;right:6px;top:6px;width:22px;height:22px;border-radius:50%;border:2px solid #fff;background:rgba(0,0,0,.25);
+  font:700 11px/18px var(--font);font-style:normal;text-align:center;color:var(--accent-ink)}
+.grid button.sel i{background:var(--accent);border-color:var(--accent)}
+.grid button.sel img{opacity:.75}
+.sheet .btn{margin-top:12px;height:48px}
+
+/* ---------- responsive ---------- */
+@media (max-width:999px){
+  .aside{display:none}
+}
+@media (max-width:520px){
+  .ribbon{font-size:11.5px;gap:4px 10px;padding:6px 12px}
+  .toolbar{padding:8px 10px;gap:8px;justify-content:space-between}
+  .seg button{padding:0 10px;font-size:12.5px}
+  .play{padding:0 12px;height:38px}
+  .play .long{display:none}.play .short{display:inline}
+  .stage{padding:0;gap:0;align-items:stretch}
+  .phone{width:100%;height:auto;min-height:0;border-radius:0;padding:0;border:0;background:none}
+  .screen{border-radius:0}
+  .sbar{display:none}
+  .row{max-width:88%}.row.wide{width:88%}
+}
+@media (max-width:360px){.seg button{padding:0 8px;font-size:12px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<div class="ribbon">
+  <span>Демо-концепт Telegram-бота · не официальный бот PRESALE STUDIO</span>
+  <a href="../">← к предложению</a>
+</div>
+
+<div class="toolbar">
+  <div class="seg" role="tablist">
+    <button id="vClient" class="on" role="tab">Вид клиента</button>
+    <button id="vMaster" role="tab">Вид мастера<span class="badge" id="mBadge">1</span></button>
+  </div>
+  <button class="play" id="play"><svg viewBox="0 0 12 12"><path d="M2 1l9 5-9 5z" fill="currentColor"/></svg><span class="long">Смотреть сценарий</span><span class="short">Сценарий</span></button>
+</div>
+
+<main class="stage">
+  <section class="aside">
+    <div class="kicker">Как работает бот</div>
+    <h1>Машина не уедет к клиенту с песком в салоне</h1>
+    <p>Перед выдачей мастер присылает фотоотчёт «до/после» с чек-листом. Клиент принимает работу в чате — или пишет замечание, и его исправляют до выдачи.</p>
+    <ol>
+      <li><b>Мастер</b> снимает «до» и «после», отмечает чек-лист</li>
+      <li><b>Клиент</b> получает альбом, сравнение и чек-лист</li>
+      <li><b>Замечание</b> уходит Павлу, исправленное фото приходит в чат</li>
+      <li><b>Выдача</b> только при дневном свете или в освещённом боксе</li>
+      <li><b>Оценка 5</b> — просьба об отзыве в Google, <b style="white-space:nowrap">1–3</b> — лично руководителю</li>
+    </ol>
+    <div class="hint">Нажимайте кнопки в чате как в обычном мессенджере. Или включите «Смотреть сценарий» — бот пройдёт путь клиента сам. Переключатель сверху показывает ту же систему со стороны мастера.</div>
+  </section>
+
+  <div class="phone">
+    <div class="screen" id="screen">
+      <div class="sbar"><span id="sbTime">14:38</span><span class="ic">
+        <svg width="17" height="11" viewBox="0 0 17 11"><rect x="0" y="7" width="3" height="4" rx="1" fill="#F3F2EE"/><rect x="4.5" y="5" width="3" height="6" rx="1" fill="#F3F2EE"/><rect x="9" y="2.5" width="3" height="8.5" rx="1" fill="#F3F2EE"/><rect x="13.5" y="0" width="3" height="11" rx="1" fill="#F3F2EE"/></svg>
+        <svg width="25" height="12" viewBox="0 0 25 12"><rect x=".5" y=".5" width="21" height="11" rx="3.5" fill="none" stroke="#8B8F96"/><rect x="2" y="2" width="15" height="8" rx="2" fill="#F3F2EE"/><rect x="22.6" y="4" width="1.6" height="4" rx=".8" fill="#8B8F96"/></svg>
+      </span></div>
+      <div class="head">
+        <button class="icon-btn" aria-label="Назад" tabindex="-1"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="ava" id="ava">PS</div>
+        <div class="who"><div class="n" id="hName">PRESALE STUDIO</div><div class="s" id="hSub">бот записи и фотоотчётов</div></div>
+        <button class="icon-btn" id="restart" title="Начать чат заново" aria-label="Начать заново"><svg viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3M4.5 4.5v4h4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      </div>
+      <div class="chats">
+        <div class="log" id="logClient"></div>
+        <div class="log" id="logMaster" hidden></div>
+      </div>
+      <div class="chips" id="chips"></div>
+      <div class="startbar" id="startbar"><button class="btn" id="startBtn">Начать</button></div>
+      <div class="bar">
+        <button class="menu-btn" id="menuBtn"><svg viewBox="0 0 16 16"><path d="M3 4.5h10M3 8h10M3 11.5h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Меню</button>
+        <form class="field" id="form" autocomplete="off"><input id="inp" placeholder="Сообщение" enterkeyhint="send"></form>
+        <button class="send" id="sendBtn" aria-label="Отправить"><svg viewBox="0 0 20 20"><path d="M3 10l14-6.5L12.5 17l-2.6-5.6z" fill="currentColor"/></svg></button>
+      </div>
+      <div class="cmds" id="cmds"></div>
+
+      <div class="viewer" id="viewer">
+        <div class="vt"><span id="vCount">1 из 4</span><button class="icon-btn" id="vClose" aria-label="Закрыть"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
+        <div class="vi" id="vImgWrap"><img id="vImg" alt=""><button class="nav p" id="vPrev" aria-label="Предыдущее"></button><button class="nav n" id="vNext" aria-label="Следующее"></button></div>
+        <div class="vc" id="vCap"></div>
+      </div>
+
+      <div class="sheet-bg" id="sheetBg"></div>
+      <div class="sheet" id="sheet">
+        <div class="grab"></div>
+        <div class="sh"><b id="shTitle">Фото «после»</b><span id="shCount">выберите 1–4</span></div>
+        <div class="grid" id="grid"></div>
+        <button class="btn" id="shSend" disabled>Отправить</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+(function(){
+'use strict';
+/* ================= helpers ================= */
+const $ = s => document.querySelector(s);
+const IMG = n => '../img/' + n + '.jpg';
+const ALL_IMGS = ['interior-dirty','mat-clean','interior-clean','interior-leather','dashboard','foam-wash','pink-foam','wash-bay','headlight','hero-polish','taillight','brush-wash','foam-glass'];
+const IMG_CAP = {
+  'interior-dirty':'Коврик при приёмке: песок, мусор, проросшая трава','mat-clean':'Коврик после химчистки','interior-clean':'Пылесосим сиденья','interior-leather':'Задний ряд и пол после химчистки',
+  'dashboard':'Панель и руль обработаны','foam-wash':'Мойка кузова','pink-foam':'Пена перед мойкой','wash-bay':'Бокс мойки',
+  'headlight':'Полировка фар','hero-polish':'Полировка кузова','taillight':'Фонари после полировки','brush-wash':'Мойка','foam-glass':'Стекло в пене'
+};
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+class Cancel extends Error {}
+const TICK = '<svg viewBox="0 0 16 11"><path d="M1 6l3 3 6-7M6 9l1 .9 6-7.4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const EXT = '<svg class="ext" viewBox="0 0 10 10"><path d="M3 1h6v6M9 1L2 8" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>';
+
+/* fake clock: the demo "now" is 14:38 */
+let clock = 14*60 + 38, ticks = 0;
+const fmt = m => String(Math.floor(m/60)%24).padStart(2,'0') + ':' + String(m%60).padStart(2,'0');
+function now(){ ticks++; if (ticks % 3 === 0) clock++; $('#sbTime').textContent = fmt(clock); return fmt(clock); }
+
+/* ================= chats ================= */
+function mkChat(id, el){ return {id, el, epoch:0, typing:null, started:false}; }
+const C = mkChat('client', $('#logClient'));
+const M = mkChat('master', $('#logMaster'));
+let view = 'client';
+
+function scrollDown(chat, smooth){
+  const el = chat.el;
+  el.scrollTop = el.scrollHeight;
+  requestAnimationFrame(() => { el.scrollTop = el.scrollHeight; });
+}
+function reveal(chat, el, center){
+  const L = chat.el, r = el.getBoundingClientRect(), lr = L.getBoundingClientRect();
+  if (center) L.scrollTop += (r.top + r.height/2) - (lr.top + lr.height/2);
+  else if (r.bottom > lr.bottom) L.scrollTop += r.bottom - lr.bottom + 8;
+  else if (r.top < lr.top) L.scrollTop -= lr.top - r.top + 8;
+}
+function sleep(chat, ep, ms){
+  return new Promise((res, rej) => setTimeout(() => (chat.epoch === ep ? res() : rej(new Cancel())), ms));
+}
+function setSub(){
+  const chat = view === 'client' ? C : M;
+  const s = $('#hSub');
+  if (chat.typing){ s.textContent = 'печатает…'; s.classList.add('typing'); }
+  else { s.textContent = view === 'client' ? 'бот записи и фотоотчётов' : 'служебный режим · мастер Павел'; s.classList.remove('typing'); }
+}
+function showTyping(chat){
+  const t = document.createElement('div'); t.className = 'typing'; t.innerHTML = '<i></i><i></i><i></i>';
+  chat.el.appendChild(t); chat.typing = t; setSub(); scrollDown(chat);
+}
+function hideTyping(chat){ if (chat.typing){ chat.typing.remove(); chat.typing = null; setSub(); } }
+
+let lastSide = new Map();
+function append(chat, node, side){
+  const prev = lastSide.get(chat.id);
+  if (prev !== side) node.classList.add('gap');
+  lastSide.set(chat.id, side);
+  chat.el.appendChild(node);
+  scrollDown(chat);
+  return node;
+}
+function pill(chat, html, cls){
+  const p = document.createElement('div'); p.className = 'pill ' + (cls||''); p.innerHTML = html;
+  chat.el.appendChild(p); lastSide.set(chat.id, 'pill'); scrollDown(chat); return p;
+}
+
+/* message: {html, media, wide, kb, side} */
+function render(chat, m){
+  const side = m.side || 'in';
+  const row = document.createElement('div');
+  row.className = 'row ' + side + (m.wide || m.kb ? ' wide' : '');
+  const bub = document.createElement('div');
+  bub.className = 'bub' + (m.media ? ' media' : '');
+  const t = now();
+  const meta = '<span class="meta' + (m.media && !m.html ? ' ov' : '') + '">' + t + (side === 'out' ? TICK : '') + '</span>';
+  if (m.media){
+    bub.appendChild(m.media);
+    if (m.html){ const cap = document.createElement('div'); cap.className = 'cap'; cap.innerHTML = m.html + meta; bub.appendChild(cap); }
+    else bub.insertAdjacentHTML('beforeend', meta);
+  } else bub.innerHTML = m.html + meta;
+  row.appendChild(bub);
+  if (m.kb) row.appendChild(keyboard(chat, m.kb));
+  return append(chat, row, side);
+}
+async function say(chat, ep, m, wait){
+  showTyping(chat);
+  try {
+    const len = (m.html || '').replace(/<[^>]+>/g,'').length;
+    await sleep(chat, ep, wait != null ? wait : Math.min(1500, 520 + len * 7 + (m.media ? 500 : 0)));
+  } finally { hideTyping(chat); }
+  const el = render(chat, m);
+  await sleep(chat, ep, 260);
+  return el;
+}
+function userSays(chat, html){ return render(chat, {html: esc(html), side:'out'}); }
+
+/* inline keyboard. buttons: {t, go, url, keep, cls, echo} */
+function keyboard(chat, rows){
+  const kb = document.createElement('div'); kb.className = 'kb';
+  rows.forEach(r => {
+    const rr = document.createElement('div'); rr.className = 'r';
+    r.forEach(b => {
+      const btn = document.createElement('button');
+      btn.innerHTML = b.html || esc(b.t);
+      btn.dataset.label = b.t;
+      if (b.cls) btn.className = b.cls;
+      if (b.url){ btn.insertAdjacentHTML('beforeend', EXT); }
+      btn.addEventListener('click', ev => {
+        if (kb.classList.contains('done')) return;
+        if (b.url){ if (b.url.startsWith('tel:')) location.href = b.url; return; }
+        if (b.keep){ b.go(btn, ev); return; }
+        kb.classList.add('done'); btn.classList.add('picked');
+        act(chat, b.go, b.echo === false ? null : (b.echo || b.t));
+      });
+      rr.appendChild(btn);
+    });
+    kb.appendChild(rr);
+  });
+  return kb;
+}
+/* run an action; a new action cancels the previous bot sequence of this chat */
+function act(chat, fn, echo){
+  chat.epoch++; hideTyping(chat);
+  const ep = chat.epoch;
+  if (echo) userSays(chat, echo);
+  Promise.resolve().then(() => fn(ep)).catch(e => { if (!(e instanceof Cancel)) console.error(e); });
+}
+function freezeAll(chat){ chat.el.querySelectorAll('.kb:not(.done)').forEach(k => k.classList.add('done')); }
+
+/* media builders */
+function album(items){
+  const a = document.createElement('div'); a.className = 'album n' + items.length;
+  items.forEach((it, i) => {
+    const b = document.createElement('button'); b.className = 'ph' + (it.zoom ? ' zoom' : '');
+    b.innerHTML = '<img src="' + IMG(it.img) + '" alt="' + esc(it.cap||'') + '" loading="lazy">' + (it.tag ? '<span class="tg ' + (it.tag === 'ПОСЛЕ' || it.tag === 'ИСПРАВЛЕНО' ? 'after' : '') + '">' + it.tag + '</span>' : '');
+    b.addEventListener('click', () => openViewer(items, i));
+    a.appendChild(b);
+  });
+  return a;
+}
+function compare(before, after){
+  const w = document.createElement('div'); w.className = 'cmp';
+  w.innerHTML = '<img src="' + IMG(after) + '" alt="После"><img class="b" src="' + IMG(before) + '" alt="До"><span class="ln"></span>' +
+    '<span class="kn"><svg viewBox="0 0 20 20"><path d="M7 5L2 10l5 5M13 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>' +
+    '<span class="l lb">ДО</span><span class="l la">ПОСЛЕ</span><input type="range" min="0" max="100" value="50" aria-label="Сравнение до и после">';
+  const r = w.querySelector('input');
+  r.addEventListener('input', () => w.style.setProperty('--p', r.value + '%'));
+  w.sweep = () => { // used by autoplay
+    const seq = [50,40,30,22,18,25,40,55,70,80,84,78,65,50];
+    seq.forEach((v, i) => setTimeout(() => { r.value = v; w.style.setProperty('--p', v + '%'); }, i * 110));
+  };
+  return w;
+}
+
+/* ================= viewer ================= */
+let vItems = [], vIdx = 0;
+function openViewer(items, i){ vItems = items; vIdx = i; drawViewer(); $('#viewer').classList.add('show'); }
+function drawViewer(){
+  const it = vItems[vIdx];
+  $('#vImg').src = IMG(it.img);
+  $('#vCount').textContent = vItems.length > 1 ? (vIdx + 1) + ' из ' + vItems.length : 'Фото';
+  $('#vCap').innerHTML = (it.tag ? '<b>' + it.tag + '</b> · ' : '') + esc(it.cap || IMG_CAP[it.img] || '');
+}
+function closeViewer(){ $('#viewer').classList.remove('show'); }
+$('#vClose').onclick = closeViewer;
+$('#vPrev').onclick = () => { if (vIdx > 0){ vIdx--; drawViewer(); } };
+$('#vNext').onclick = () => { if (vIdx < vItems.length - 1){ vIdx++; drawViewer(); } };
+document.addEventListener('keydown', e => {
+  if (!$('#viewer').classList.contains('show')) return;
+  if (e.key === 'Escape') closeViewer();
+  if (e.key === 'ArrowLeft') $('#vPrev').click();
+  if (e.key === 'ArrowRight') $('#vNext').click();
+});
+(function(){ let x0 = null; const w = $('#vImgWrap');
+  w.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, {passive:true});
+  w.addEventListener('touchend', e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null;
+    if (dx > 50) $('#vPrev').click(); else if (dx < -50) $('#vNext').click(); });
+})();
+
+/* ================= shared state ================= */
+const CHECK_ITEMS = ['Салон и багажник пропылесошены','Пороги и уплотнители','Коврики вымыты и высушены','Стёкла изнутри','Песок из щелей сидений — фото крупным планом'];
+const CAR = {model:'Volkswagen Tiguan', plate:'7777 AB-7', client:'Андрей', service:'Химчистка салона', price:240};
+function freshMaster(){ return {before:[], after:[], checks:CHECK_ITEMS.map(() => false), sent:false}; }
+let S = freshMaster();
+function report(){
+  if (S.sent) return {before:S.before.slice(), progress:[], after:S.after.slice(), checks:S.checks.slice()};
+  return {before:['interior-dirty'], progress:['interior-clean'], after:['mat-clean','interior-leather'], checks:CHECK_ITEMS.map(() => true)};
+}
+
+/* ================= CLIENT BOT ================= */
+const SERVICES = [
+  {id:'dry', t:'Химчистка салона', p:[240,280,330]},
+  {id:'wash', t:'Комплексная мойка', p:[45,55,65]},
+  {id:'pol', t:'Полировка кузова', p:[380,450,540]},
+  {id:'cer', t:'Керамика', p:[750,900,1050]},
+  {id:'head', t:'Полировка фар', p:[70,70,80]},
+];
+const CLASSES = ['Седан','Кроссовер','Внедорожник'];
+const B = {};
+const menuKb = () => [
+  [{t:'Записаться', go:bookStart}, {t:'Прайс', go:priceCard}],
+  [{t:'Моя машина', go:myCar}, {t:'Адрес и контакты', go:contacts}],
+];
+const backKb = [{t:'← Главное меню', go:mainMenu}];
+
+function startClient(){
+  if (C.started) return;
+  C.started = true;
+  $('#startbar').classList.remove('show');
+  C.el.querySelector('.intro')?.remove();
+  pill(C, 'Сегодня');
+}
+async function greet(ep){
+  await say(C, ep, {html:
+    '<p>Здравствуйте! 👋 Это бот студии детейлинга <b>PRESALE STUDIO</b> в Ждановичах.</p>' +
+    '<p>Здесь можно записаться, узнать цены и следить за своей машиной: перед выдачей мастер пришлёт фотоотчёт «до/после» с чек-листом.</p>',
+    kb: menuKb()});
+}
+async function mainMenu(ep){ await say(C, ep, {html:'Чем помочь?', kb: menuKb()}, 500); }
+
+/* B) booking */
+async function bookStart(ep){
+  await say(C, ep, {html:'Что делаем с машиной?', kb:[
+    ...SERVICES.map(s => [{t:s.t, go: e => { B.svc = s; return pickClass(e); }}]), backKb]});
+}
+async function pickClass(ep){
+  await say(C, ep, {html:'<b>' + B.svc.t + '</b>. Какой кузов?', kb:[
+    CLASSES.map((c, i) => ({t:c, go: e => { B.cls = i; return pickDay(e); }}))]});
+}
+const DOW = ['вс','пн','вт','ср','чт','пт','сб'], MON = ['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'];
+function days(){
+  const out = [], d0 = new Date();
+  for (let i = 1; i <= 7; i++){
+    const d = new Date(d0.getFullYear(), d0.getMonth(), d0.getDate() + i);
+    const lbl = (i === 1 ? 'Завтра, ' : '') + DOW[d.getDay()] + ' ' + d.getDate() + ' ' + MON[d.getMonth()];
+    out.push({lbl, full: DOW[d.getDay()] + ', ' + d.getDate() + ' ' + MON[d.getMonth()], seed:d.getDate()});
+  }
+  return out;
+}
+async function pickDay(ep){
+  const ds = days(); const rows = [];
+  rows.push([{t:ds[0].lbl, go: e => { B.day = ds[0]; return pickTime(e); }}]);
+  for (let i = 1; i < ds.length; i += 2) rows.push(ds.slice(i, i + 2).map(d => ({t:d.lbl, go: e => { B.day = d; return pickTime(e); }})));
+  await say(C, ep, {html:'Выберите день:', kb:rows});
+}
+async function pickTime(ep){
+  const all = ['09:00','10:30','12:00','13:30','15:00','16:30'];
+  const free = all.filter((_, i) => (i + B.day.seed) % 4 !== 0);
+  const rows = []; for (let i = 0; i < free.length; i += 3) rows.push(free.slice(i, i + 3).map(t => ({t, go: e => { B.time = t; return bookConfirm(e); }})));
+  rows.push([{t:'← Другой день', go:pickDay}]);
+  await say(C, ep, {html:'Свободное время на <b>' + B.day.full + '</b>:', kb:rows});
+}
+async function bookConfirm(ep){
+  const price = B.svc.p[B.cls];
+  await say(C, ep, {wide:true, html:
+    '<div class="card-t">Проверьте запись</div>' +
+    '<dl class="kv"><dt>Услуга</dt><dd>' + B.svc.t + '</dd><dt>Кузов</dt><dd>' + CLASSES[B.cls] + '</dd>' +
+    '<dt>Когда</dt><dd>' + B.day.full + ', ' + B.time + '</dd><dt>Где</dt><dd>Ждановичи, Светлая 17</dd>' +
+    '<dt>Стоимость</dt><dd>от ' + price + ' BYN*</dd></dl>' +
+    '<div class="note">🔔 Напомним за день и за 2 часа до визита</div>' +
+    '<div class="foot">* цена условная, для демонстрации — точную назовёт мастер после осмотра</div>',
+    kb:[[{t:'Подтвердить', go:bookDone}, {t:'Изменить', go:bookStart}]]});
+}
+async function bookDone(ep){
+  await say(C, ep, {html:'<p>Готово, вы записаны ✓</p><p><b>' + B.day.full + ', ' + B.time + '</b> · ' + B.svc.t + '</p>' +
+    '<p class="muted">Напоминание придёт за день и за 2 часа. Перенести или отменить можно здесь же.</p>',
+    kb:[[{t:'Главное меню', go:mainMenu}]]});
+}
+
+/* D) price */
+async function priceCard(ep){
+  const rows = SERVICES.map(s => '<tr><td>' + s.t + '</td>' + s.p.map(p => '<td>' + p + '</td>').join('') + '</tr>').join('');
+  await say(C, ep, {wide:true, html:
+    '<div class="card-t">Прайс, BYN</div>' +
+    '<table class="price"><thead><tr><th>Услуга</th><th>Седан</th><th>Кросс.</th><th>Внед.</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+    '<div class="foot">Цены условные, для демонстрации. Итог зависит от состояния машины.</div>',
+    kb:[[{t:'Записаться', go:bookStart}], backKb]});
+}
+
+/* E) contacts */
+const MAP_SVG = '<svg viewBox="0 0 300 150" preserveAspectRatio="xMidYMid slice"><rect width="300" height="150" fill="#1A1D21"/>' +
+  '<path d="M-10 118 C60 104 120 112 180 92 S270 60 320 66" stroke="#2C3036" stroke-width="16" fill="none"/>' +
+  '<path d="M-10 118 C60 104 120 112 180 92 S270 60 320 66" stroke="#3A3F46" stroke-width="2" stroke-dasharray="6 6" fill="none"/>' +
+  '<path d="M140 -10 L176 160" stroke="#262A2F" stroke-width="8"/><path d="M40 -10 L70 160" stroke="#23272C" stroke-width="5"/>' +
+  '<path d="M0 40 L300 30" stroke="#23272C" stroke-width="5"/><path d="M220 -10 L232 160" stroke="#23272C" stroke-width="5"/>' +
+  '<rect x="190" y="38" width="22" height="16" rx="2" fill="#22262B"/><rect x="88" y="52" width="40" height="26" rx="2" fill="#22262B"/>' +
+  '<rect x="240" y="88" width="34" height="22" rx="2" fill="#22262B"/><rect x="80" y="126" width="30" height="18" rx="2" fill="#22262B"/>' +
+  '<text x="12" y="20" fill="#5E636B" font-size="9" font-family="Manrope,sans-serif" font-weight="600">ЖДАНОВИЧИ</text>' +
+  '<text x="250" y="140" fill="#5E636B" font-size="8" font-family="Manrope,sans-serif">М9 → Минск</text></svg>';
+async function contacts(ep){
+  await say(C, ep, {wide:true, media: (() => { const d = document.createElement('div'); d.className = 'map';
+      d.innerHTML = MAP_SVG + '<div class="pin"><span>PRESALE STUDIO</span><i></i><b></b></div>'; return d; })(),
+    html:'<p>📍 <b>Ждановичи, ул. Светлая 17</b><br>рядом с Минском</p>' +
+      '<p>📞 +375 33 911-70-71<br>🕘 Ежедневно по записи<br>📷 Instagram: @presalestudio<br>⭐ 4,9 в Google</p>' +
+      '<p class="muted">Мастера: Александр Александрович и Павел</p>',
+    kb:[[{t:'Позвонить', url:'tel:+375339117071'}, {t:'Маршрут', url:'#'}], [{t:'Instagram', url:'#'}], backKb]});
+}
+
+/* C) my car — the hero scenario */
+function timelineHtml(stage){
+  const st = [
+    ['Принята', '10:05'], ['В работе · Павел', '10:20'], ['Фотоотчёт', stage === 2 ? 'сейчас' : 'готов'], ['Готова к выдаче', stage === 3 ? S.slot || '16:00' : '']
+  ];
+  return '<div class="card-t">' + CAR.model + ' · ' + CAR.plate + '</div>' +
+    '<div class="muted" style="font-size:13px;margin:-4px 0 10px">' + CAR.service + '</div><ul class="tl">' +
+    st.map((s, i) => '<li class="' + (i < stage ? '' : i === stage ? 'now' : 'wait') + '">' + s[0] + '<span class="t">' + s[1] + '</span></li>').join('') + '</ul>';
+}
+async function myCar(ep){
+  await say(C, ep, {wide:true, html: timelineHtml(2)});
+  await sleep(C, ep, 500);
+  await sendReport(ep);
+}
+async function sendReport(ep){
+  const R = report();
+  const items = R.before.map(img => ({img, tag:'ДО', cap:IMG_CAP[img]})).concat(R.progress.map(img => ({img, tag:'В РАБОТЕ', cap:IMG_CAP[img]}))).concat(R.after.map(img => ({img, tag:'ПОСЛЕ', cap:IMG_CAP[img]}))).slice(0, 4);
+  await say(C, ep, {html:'Павел закончил химчистку. Фотоотчёт перед выдачей:'});
+  await say(C, ep, {media: album(items), wide:true}, 1100);
+  if (R.before.length && R.after.length)
+    await say(C, ep, {media: compare(R.before[0], R.after[0]), wide:true, html:'Сравнение до/после — потяните ползунок'}, 900);
+  await say(C, ep, {wide:true, html:
+    '<div class="card-t">Чек-лист химчистки</div><ul class="ck">' +
+    CHECK_ITEMS.map((t, i) => '<li class="' + (R.checks[i] ? '' : 'no') + '">' +
+      (i === 4 ? 'Песок из щелей сидений — <span class="lnk" data-zoom>фото крупным планом</span>' : t) + '</li>').join('') +
+    '</ul><div class="note">Проверьте фото. Если что-то не так — напишите, исправим до выдачи.</div>',
+    kb:[[{t:'Всё отлично, выбрать время выдачи', go:approve}], [{t:'Есть замечание', go:remark}]]});
+  C.el.querySelectorAll('[data-zoom]').forEach(z => z.onclick = () => openViewer([{img:'interior-leather', tag:'КРУПНЫЙ ПЛАН', cap:'Щели сидений и пол — без песка'}], 0));
+}
+let awaitingRemark = false;
+const CHIPS = ['Песок под передним сиденьем','Пятно на заднем сиденье','Разводы на стекле','Пыль в дефлекторах'];
+async function remark(ep){
+  await say(C, ep, {html:'Опишите замечание одним сообщением — Павел увидит его сразу. Можно выбрать подсказку снизу 👇'});
+  awaitingRemark = true; showChips(true);
+  $('#inp').placeholder = 'Опишите замечание…';
+}
+function showChips(on){
+  const c = $('#chips');
+  if (on){ c.innerHTML = ''; CHIPS.forEach(t => { const b = document.createElement('button'); b.textContent = t; b.onclick = () => { $('#inp').value = t; syncSend(); $('#inp').focus(); }; c.appendChild(b); }); }
+  c.classList.toggle('show', on && view === 'client');
+}
+async function onRemark(text){
+  awaitingRemark = false; showChips(false); $('#inp').placeholder = 'Сообщение';
+  freezeAll(C);
+  act(C, async ep => {
+    notifyMaster('<p>⚠️ <b>Замечание от клиента</b> · ' + CAR.plate + '</p><p>«' + esc(text) + '»</p><p class="muted">Исправьте и пришлите фото — клиенту уйдёт автоматически.</p>');
+    await say(C, ep, {html:'Передали Павлу. Исправим и пришлём новое фото 👌'});
+    const p = pill(C, '<span class="spin"></span>Павел исправляет замечание…');
+    await sleep(C, ep, 4200);
+    clock += 6;
+    p.innerHTML = '<span class="dot"></span>Павел исправил замечание · ' + fmt(clock);
+    await say(C, ep, {wide:true, media: album([{img:'mat-clean', tag:'ИСПРАВЛЕНО', zoom:true, cap:'Под передним сиденьем и коврик — чисто'}]),
+      html:'<b>Исправлено ✓</b><br>По замечанию «' + esc(text) + '»: пропылесосили под сиденьями и ещё раз почистили коврик. Фото крупным планом.',
+      kb:[[{t:'Всё отлично, выбрать время выдачи', go:approve}], [{t:'Есть замечание', go:remark}]]}, 1200);
+  }, text);
+}
+async function approve(ep){
+  notifyMaster('<p>✅ Клиент принял работу · ' + CAR.plate + '</p><p class="muted">Выбирает время выдачи.</p>');
+  await say(C, ep, {html:'<p>Спасибо! 🙌</p><p>Выдаём при дневном свете или в освещённом боксе, чтобы вы могли всё проверить. Когда удобно забрать?</p>' +
+    '<p class="muted">☀️ 15:00–16:00 — на площадке при дневном свете<br>💡 17:00–18:00 — в освещённом боксе 2</p>',
+    kb:[
+      [{t:'Сегодня 15:00', go:e => slot(e,'сегодня, 15:00','на площадке')}, {t:'Сегодня 16:00', go:e => slot(e,'сегодня, 16:00','на площадке')}],
+      [{t:'Сегодня 17:00 · бокс', go:e => slot(e,'сегодня, 17:00','в боксе 2')}, {t:'Сегодня 18:00 · бокс', go:e => slot(e,'сегодня, 18:00','в боксе 2')}],
+      [{t:'Завтра 10:00', go:e => slot(e,'завтра, 10:00','на площадке')}, {t:'Завтра 12:00', go:e => slot(e,'завтра, 12:00','на площадке')}],
+    ]});
+}
+async function slot(ep, when, where){
+  S.slot = when.replace('сегодня, ','').replace('завтра, ','завтра ');
+  await say(C, ep, {wide:true, html:'<div class="card-t">Выдача машины</div>' +
+    '<dl class="kv"><dt>Когда</dt><dd>' + when + '</dd><dt>Где</dt><dd>' + where + '</dd><dt>Машина</dt><dd>' + CAR.plate + '</dd><dt>К оплате</dt><dd>' + CAR.price + ' BYN*</dd></dl>' +
+    '<div class="note">Мастер покажет работу при вас — салон, багажник, пороги.</div><div class="foot">* сумма условная, для демонстрации</div>',
+    kb:[[{t:'Подтвердить', go:e => handover(e, when)}, {t:'Другое время', go:approve}]]});
+}
+async function handover(ep, when){
+  notifyMaster('<p>🚗 Выдача ' + CAR.plate + ': <b>' + when + '</b>, бокс 2</p>');
+  await say(C, ep, {html:'<p><b>Ждём вас, машина в боксе 2</b> 🚗</p><p>' + when[0].toUpperCase() + when.slice(1) + ' · Ждановичи, ул. Светлая 17. Напомним за 2 часа.</p>'});
+  await say(C, ep, {wide:true, html: timelineHtml(3)}, 700);
+  await sleep(C, ep, 1800);
+  clock = Math.max(clock, 16*60 + 21);
+  pill(C, 'Машина выдана · ' + fmt(clock));
+  await sleep(C, ep, 900);
+  await say(C, ep, {html:'Спасибо, что выбрали PRESALE STUDIO! Как вам результат? Оцените от 1 до 5:',
+    kb:[[1,2,3,4,5].map(n => ({t:String(n), html:'<b>★</b> ' + n, cls:'star', echo:'★'.repeat(n), go:e => rate(e, n)}))]});
+}
+async function rate(ep, n){
+  if (n >= 4){
+    await say(C, ep, {html:'<p>Спасибо! Нам очень приятно 🙌</p><p>Если не сложно, оставьте пару слов в Google — это помогает другим найти студию.</p>',
+      kb:[[{t:'Оставить отзыв в Google', url:'#'}], [{t:'Главное меню', go:mainMenu}]]});
+  } else {
+    notifyMaster('<p>🔒 <b>Оценка ' + n + ' из 5</b> · ' + CAR.plate + '</p><p>Ушло руководителю. Александр Александрович свяжется с клиентом в течение часа.</p>');
+    await say(C, ep, {html:'<p>Спасибо за честную оценку. Передали руководителю — <b>Александр Александрович свяжется с вами в течение часа</b>.</p>' +
+      '<p class="muted">Эта оценка не публикуется: её видит только руководство студии.</p>',
+      kb:[[{t:'Главное меню', go:mainMenu}]]});
+  }
+}
+async function unknown(ep){ await say(C, ep, {html:'Я бот записи и лучше всего понимаю кнопки 🙂 Вот меню:', kb: menuKb()}); }
+
+/* ================= MASTER BOT ================= */
+const CARS = [
+  {plate:CAR.plate, model:CAR.model, svc:'Химчистка салона', st:'в работе', main:true},
+  {plate:'4512 KH-7', model:'Toyota Camry', svc:'Полировка кузова', st:'в очереди · 13:00'},
+  {plate:'0931 EX-7', model:'Kia Sportage', svc:'Комплексная мойка', st:'в очереди · 15:30'},
+];
+let unread = 0;
+function notifyMaster(html){
+  if (!M.started){ M.started = true; pill(M, 'Сегодня'); render(M, masterHello()); }
+  render(M, {html});
+  if (view !== 'master'){ unread++; const b = $('#mBadge'); b.textContent = unread; b.classList.add('show'); }
+}
+const masterHello = () => ({html:'<p>Доброе утро, Павел! Смена на сегодня — 3 машины:</p><p>' +
+    CARS.map(c => '<b>' + c.plate + '</b> · ' + c.model + '<br><span class="muted">' + c.svc + ' — ' + c.st + '</span>').join('<br>') + '</p>',
+    kb: carsKb()});
+async function masterStart(ep){
+  M.started = true;
+  pill(M, 'Сегодня');
+  await say(M, ep, masterHello(), 700);
+}
+const carsKb = () => CARS.map(c => [{t:c.plate + ' · ' + c.model, go: e => carCard(e, c)}]);
+async function carsList(ep){ await say(M, ep, {html:'Машины на сегодня:', kb: carsKb()}, 450); }
+async function carCard(ep, c){
+  if (!c.main){
+    await say(M, ep, {wide:true, html:'<div class="card-t">' + c.model + ' · ' + c.plate + '</div><dl class="kv"><dt>Услуга</dt><dd>' + c.svc + '</dd><dt>Статус</dt><dd>' + c.st + '</dd></dl>' +
+      '<div class="note">В демо полный путь фотоотчёта настроен на ' + CAR.plate + '.</div>',
+      kb:[[{t:'← Все машины', go:carsList}]]});
+    return;
+  }
+  const k = S.checks.filter(Boolean).length;
+  await say(M, ep, {wide:true, html:'<div class="card-t">' + CAR.model + ' · ' + CAR.plate + '</div>' +
+    '<dl class="kv"><dt>Клиент</dt><dd>' + CAR.client + '</dd><dt>Услуга</dt><dd>' + CAR.service + '</dd>' +
+    '<dt>Фото до</dt><dd>' + S.before.length + '</dd><dt>Фото после</dt><dd>' + S.after.length + '</dd><dt>Чек-лист</dt><dd>' + k + ' из ' + CHECK_ITEMS.length + '</dd></dl>' +
+    (S.sent ? '<div class="note">Отчёт уже у клиента. Можно отправить обновлённый.</div>' : ''),
+    kb:[
+      [{t:'Сделать фото до', go:e => pickPhotos(e, 'before')}, {t:'Сделать фото после', go:e => pickPhotos(e, 'after')}],
+      [{t:'Отметить чек-лист', go:checklist}],
+      [{t:'Отправить отчёт клиенту', go:sendToClient}],
+      [{t:'← Все машины', go:carsList}],
+    ]}, 600);
+}
+const mainCar = CARS[0];
+async function pickPhotos(ep, kind){
+  const picked = await openPicker(kind);
+  if (M.epoch !== ep) return;
+  if (!picked.length){ await carCard(ep, mainCar); return; }
+  S[kind] = picked;
+  render(M, {side:'out', wide:true, media: album(picked.map(img => ({img, tag: kind === 'before' ? 'ДО' : 'ПОСЛЕ', cap:IMG_CAP[img]})))});
+  await say(M, ep, {html:'Фото «' + (kind === 'before' ? 'до' : 'после') + '» сохранены: ' + picked.length + ' ✓'}, 600);
+  await carCard(ep, mainCar);
+}
+async function checklist(ep){
+  const kb = CHECK_ITEMS.map((t, i) => [{t, keep:true, cls:'ckb' + (S.checks[i] ? ' on' : ''), html:'<i></i>' + esc(t),
+    go: btn => { S.checks[i] = !S.checks[i]; btn.classList.toggle('on', S.checks[i]); }}]);
+  kb.push([{t:'Готово', go: async e => {
+    await say(M, e, {html:'Чек-лист: ' + S.checks.filter(Boolean).length + ' из ' + CHECK_ITEMS.length + ' ✓'}, 500);
+    await carCard(e, mainCar);
+  }}]);
+  await say(M, ep, {wide:true, html:'Отметьте, что сделано. Клиент увидит этот список в отчёте:', kb}, 600);
+}
+async function sendToClient(ep){
+  if (!S.after.length){
+    await say(M, ep, {html:'Сначала добавьте фото «после» — без них отчёт не уйдёт.'}, 600);
+    await carCard(ep, mainCar); return;
+  }
+  if (!S.before.length) S.before = ['interior-dirty'];
+  S.sent = true;
+  await say(M, ep, {html:'<p>Отчёт отправлен клиенту (' + CAR.client + ', ' + CAR.plate + ') ✓</p><p class="muted">Пришлю уведомление, когда он примет работу или напишет замечание.</p>',
+    kb:[[{t:'← Все машины', go:carsList}]]}, 700);
+  await sleep(M, ep, 1300);
+  setView('client');
+  pushReportToClient();
+}
+function pushReportToClient(){
+  if (!C.started){ startClient(); }
+  act(C, async ep => {
+    await sleep(C, ep, 400);
+    await say(C, ep, {wide:true, html: timelineHtml(2)});
+    await sendReport(ep);
+  }, null);
+}
+
+/* picker sheet (gallery) */
+let pickerResolve = null, pickerSel = [];
+function openPicker(kind){
+  $('#shTitle').textContent = kind === 'before' ? 'Фото «до» из галереи' : 'Фото «после» из галереи';
+  pickerSel = (kind === 'before' ? S.before : S.after).slice();
+  const g = $('#grid'); g.innerHTML = '';
+  const order = kind === 'before' ? ALL_IMGS : ['mat-clean','interior-leather','dashboard'].concat(ALL_IMGS.filter(x => !['mat-clean','interior-leather','dashboard'].includes(x)));
+  order.forEach(img => {
+    const b = document.createElement('button'); b.dataset.img = img;
+    b.innerHTML = '<img src="' + IMG(img) + '" alt="' + esc(IMG_CAP[img]) + '"><i></i>';
+    b.onclick = () => {
+      const k = pickerSel.indexOf(img);
+      if (k >= 0) pickerSel.splice(k, 1); else if (pickerSel.length < (kind === 'before' ? 2 : 3)) pickerSel.push(img);
+      drawSel();
+    };
+    g.appendChild(b);
+  });
+  pickerKind = kind; drawSel();
+  $('#sheetBg').classList.add('show'); $('#sheet').classList.add('show');
+  return new Promise(r => { pickerResolve = r; });
+}
+let pickerKind = 'after';
+function drawSel(){
+  const max = pickerKind === 'before' ? 2 : 3;
+  document.querySelectorAll('#grid button').forEach(b => {
+    const k = pickerSel.indexOf(b.dataset.img);
+    b.classList.toggle('sel', k >= 0); b.querySelector('i').textContent = k >= 0 ? k + 1 : '';
+  });
+  $('#shCount').textContent = 'выбрано ' + pickerSel.length + ' из ' + max;
+  const s = $('#shSend'); s.disabled = !pickerSel.length; s.textContent = pickerSel.length ? 'Отправить (' + pickerSel.length + ')' : 'Выберите фото';
+}
+function closePicker(val){
+  $('#sheetBg').classList.remove('show'); $('#sheet').classList.remove('show');
+  if (pickerResolve){ const r = pickerResolve; pickerResolve = null; r(val); }
+}
+$('#shSend').onclick = () => closePicker(pickerSel.slice());
+$('#sheetBg').onclick = () => closePicker([]);
+
+/* ================= view switching, input ================= */
+function setView(v){
+  view = v;
+  $('#vClient').classList.toggle('on', v === 'client'); $('#vMaster').classList.toggle('on', v === 'master');
+  C.el.hidden = v !== 'client'; M.el.hidden = v !== 'master';
+  $('#ava').classList.toggle('m', v === 'master');
+  $('#hName').innerHTML = v === 'client' ? 'PRESALE STUDIO' : 'PRESALE STUDIO <span class="tag">мастер</span>';
+  $('#startbar').classList.toggle('show', v === 'client' && !C.started);
+  showChips(v === 'client' && awaitingRemark);
+  closeCmds(); closeViewer(); if (pickerResolve) closePicker([]);
+  if (v === 'master'){ unread = 0; $('#mBadge').classList.remove('show'); if (!M.started) act(M, masterStart, null); }
+  setSub(); scrollDown(v === 'client' ? C : M, false);
+}
+$('#vClient').onclick = () => { stopAuto(); setView('client'); };
+$('#vMaster').onclick = () => { stopAuto(); setView('master'); };
+
+function introCard(){
+  const d = document.createElement('div'); d.className = 'intro';
+  d.innerHTML = '<img src="' + IMG('hero-polish') + '" alt=""><div><h3>Что умеет этот бот?</h3><p>Запись в студию детейлинга PRESALE STUDIO, прайс и фотоотчёт «до/после» по вашей машине — до того, как вы её заберёте.</p></div>';
+  return d;
+}
+function resetClient(){
+  C.epoch++; hideTyping(C); C.el.innerHTML = '<div class="spacer"></div>'; C.started = false; lastSide.delete('client');
+  C.el.appendChild(introCard());
+  awaitingRemark = false; showChips(false); $('#inp').placeholder = 'Сообщение';
+  clock = 14*60 + 38; ticks = 0; $('#sbTime').textContent = fmt(clock);
+  if (view === 'client') $('#startbar').classList.add('show');
+  setSub();
+}
+function resetMaster(){
+  M.epoch++; hideTyping(M); M.el.innerHTML = '<div class="spacer"></div>'; M.started = false; lastSide.delete('master');
+  S = freshMaster();
+  if (view === 'master') act(M, masterStart, null);
+}
+$('#restart').onclick = () => { stopAuto(); view === 'client' ? resetClient() : resetMaster(); };
+
+function doStart(){ startClient(); act(C, greet, '/start'); }
+$('#startBtn').onclick = doStart;
+
+const COMMANDS = [
+  ['/start','главное меню', () => { if (!C.started) startClient(); act(C, greet, '/start'); }],
+  ['/book','записаться', () => act(C, bookStart, '/book')],
+  ['/price','прайс', () => act(C, priceCard, '/price')],
+  ['/car','моя машина', () => act(C, myCar, '/car')],
+  ['/contacts','адрес и контакты', () => act(C, contacts, '/contacts')],
+];
+const MCOMMANDS = [
+  ['/cars','машины на сегодня', () => act(M, carsList, '/cars')],
+  ['/report','фотоотчёт 7777 AB-7', () => act(M, e => carCard(e, mainCar), '/report')],
+];
+function closeCmds(){ $('#cmds').classList.remove('show'); }
+$('#menuBtn').onclick = e => {
+  e.stopPropagation();
+  const box = $('#cmds');
+  if (box.classList.contains('show')) return closeCmds();
+  box.innerHTML = '';
+  (view === 'client' ? COMMANDS : MCOMMANDS).forEach(([c, d, fn]) => {
+    const b = document.createElement('button'); b.innerHTML = '<code>' + c + '</code><span>' + d + '</span>';
+    b.onclick = () => { closeCmds(); stopAuto(); if (view === 'client' && !C.started) startClient(); fn(); };
+    box.appendChild(b);
+  });
+  box.classList.add('show');
+};
+document.addEventListener('click', e => { if (!e.target.closest('#cmds')) closeCmds(); });
+
+function syncSend(){ $('#sendBtn').classList.toggle('on', $('#inp').value.trim().length > 0); }
+$('#inp').addEventListener('input', syncSend);
+function submit(){
+  const v = $('#inp').value.trim(); if (!v) return;
+  $('#inp').value = ''; syncSend();
+  if (view === 'master'){ act(M, async ep => { await say(M, ep, {html:'Используйте кнопки под карточкой машины — так отчёт соберётся сам.', kb:carsKb()}, 600); }, v); return; }
+  if (!C.started) startClient();
+  if (awaitingRemark) return onRemark(v);
+  const cmd = COMMANDS.find(c => c[0] === v.toLowerCase());
+  if (cmd){ $('#inp').value = ''; cmd[2](); return; }
+  act(C, unknown, v);
+}
+$('#form').addEventListener('submit', e => { e.preventDefault(); submit(); });
+$('#sendBtn').onclick = submit;
+
+/* ================= autoplay ================= */
+let auto = {on:false, tok:0};
+const autoBtn = $('#play');
+function setAutoBtn(){
+  autoBtn.classList.toggle('stop', auto.on);
+  autoBtn.innerHTML = auto.on
+    ? '<svg viewBox="0 0 12 12"><rect x="2" y="2" width="8" height="8" rx="1.5" fill="currentColor"/></svg><span class="long">Остановить</span><span class="short">Стоп</span>'
+    : '<svg viewBox="0 0 12 12"><path d="M2 1l9 5-9 5z" fill="currentColor"/></svg><span class="long">Смотреть сценарий</span><span class="short">Сценарий</span>';
+}
+function stopAuto(){ if (!auto.on) return; auto.on = false; auto.tok++; setAutoBtn(); }
+autoBtn.onclick = () => auto.on ? stopAuto() : runAuto();
+$('#screen').addEventListener('pointerdown', e => { if (e.isTrusted && auto.on) stopAuto(); }, true);
+
+function aw(tok, ms){ return new Promise((res, rej) => setTimeout(() => (auto.tok === tok ? res() : rej(new Cancel())), ms)); }
+async function waitBtn(tok, label, timeout){
+  const t0 = Date.now();
+  for (;;){
+    const bs = [...C.el.querySelectorAll('.kb:not(.done) button')].filter(b => b.dataset.label.startsWith(label));
+    if (bs.length && !C.typing) return bs[bs.length - 1];
+    if (Date.now() - t0 > (timeout || 30000)) throw new Cancel();
+    await aw(tok, 150);
+  }
+}
+async function tap(tok, btn, pause){
+  reveal(C, btn);
+  await aw(tok, pause || 900);
+  btn.classList.add('tap'); await aw(tok, 380); btn.classList.remove('tap');
+  btn.click();
+}
+async function runAuto(){
+  auto.on = true; const tok = ++auto.tok; setAutoBtn();
+  try {
+    if (view !== 'client') setView('client');
+    resetClient();
+    await aw(tok, 700);
+    $('#startBtn').classList.add('tap'); await aw(tok, 300); doStart();
+    await tap(tok, await waitBtn(tok, 'Моя машина'), 1400);
+    const rem = await waitBtn(tok, 'Есть замечание');
+    const cmp = C.el.querySelector('.cmp');
+    if (cmp){ reveal(C, cmp, true); await aw(tok, 900); cmp.sweep(); await aw(tok, 1900); }
+    await aw(tok, 600);
+    await tap(tok, rem, 900);
+    while (!awaitingRemark) await aw(tok, 150);
+    await aw(tok, 900);
+    const text = CHIPS[0]; const inp = $('#inp');
+    for (let i = 1; i <= text.length; i++){ inp.value = text.slice(0, i); syncSend(); await aw(tok, 45); }
+    await aw(tok, 450);
+    $('#sendBtn').classList.add('tap'); submit();
+    await tap(tok, await waitBtn(tok, 'Всё отлично', 40000), 1600);
+    await tap(tok, await waitBtn(tok, 'Сегодня 16:00'), 1800);
+    await tap(tok, await waitBtn(tok, 'Подтвердить'), 1400);
+    await tap(tok, await waitBtn(tok, '5', 40000), 1400);
+    await aw(tok, 2500);
+  } catch (e) { if (!(e instanceof Cancel)) console.error(e); }
+  if (auto.tok === tok){ auto.on = false; setAutoBtn(); }
+}
+
+/* ================= boot ================= */
+resetClient();
+M.el.innerHTML = '<div class="spacer"></div>';
+setView('client');
+if (/[?&]auto\b/.test(location.search)) setTimeout(runAuto, 400);
+})();
+</script>
+</body>
+</html>

@@ -44,6 +44,8 @@ nav.desk{display:none;gap:26px;margin-right:24px}
 nav.desk a{text-decoration:none;color:var(--text2);font-size:14px;font-weight:500}
 nav.desk a:hover{color:var(--text)}
 .hdr-phone{display:none;text-decoration:none;font-weight:600;font-size:14px;margin-right:6px}
+.hdr-dm{gap:8px}
+.hdr-dm span{display:none}
 
 /* hero */
 .hero{position:relative;padding:0}
@@ -293,6 +295,8 @@ footer a{color:var(--text2)}
   nav.desk{display:flex}
   .hdr-phone{display:block}
   .hdr-call{display:none}
+  .hdr-dm{width:auto;padding:0 14px;font-weight:600;font-size:14px}
+  .hdr-dm span{display:inline}
   .svc-grid{grid-template-columns:repeat(3,1fr)}
 }
 @media (max-width:370px){.hero h1{font-size:27px}.trust b{font-size:15px}}
@@ -307,6 +311,7 @@ footer a{color:var(--text2)}
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
   <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
   <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.1A8 8 0 1 1 20 12z"/><path d="M8.5 11h7M8.5 14h4"/></symbol>
   <symbol id="i-ig" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".6"/></symbol>
   <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
   <symbol id="i-lr" viewBox="0 0 24 24"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/></symbol>
@@ -329,6 +334,7 @@ footer a{color:var(--text2)}
   <nav class="desk"><a href="#services">Услуги и цены</a><a href="#report">Фотоотчёт</a><a href="#team">Мастера</a><a href="#contacts">Контакты</a></nav>
   <a class="hdr-phone" href="tel:+375339117071">+375 33 911-70-71</a>
   <a class="icon-btn hdr-call" href="tel:+375339117071" aria-label="Позвонить"><svg class="i"><use href="#i-phone"/></svg></a>
+  <a class="icon-btn hdr-dm" href="../insta/" aria-label="Написать в директ" title="Написать в директ: ответ за 3 секунды"><svg class="i"><use href="#i-chat"/></svg><span>Написать в директ</span></a>
   <a class="btn sm" href="#book">Записаться</a>
 </div></header>
 
@@ -532,6 +538,7 @@ footer a{color:var(--text2)}
         <div class="c-row"><svg class="i ic"><use href="#i-pin"/></svg><div><small>Адрес</small><b>Ждановичи, ул. Светлая 17</b></div></div>
         <a class="c-row" href="tel:+375339117071"><svg class="i ic"><use href="#i-phone"/></svg><div><small>Телефон</small><b>+375 33 911-70-71</b></div><svg class="i go"><use href="#i-arrow"/></svg></a>
         <a class="c-row" href="https://instagram.com/presalestudio" target="_blank" rel="noopener"><svg class="i ic"><use href="#i-ig"/></svg><div><small>Instagram</small><b>@presalestudio</b></div><svg class="i go"><use href="#i-arrow"/></svg></a>
+        <a class="c-row" href="../insta/"><svg class="i ic"><use href="#i-chat"/></svg><div><small>Директ · круглосуточно</small><b>Написать в директ</b> <span class="muted" style="font-size:12px">ответ за 3 секунды</span></div><svg class="i go"><use href="#i-arrow"/></svg></a>
         <div class="c-row"><svg class="i ic"><use href="#i-clock"/></svg><div><small>Часы работы</small><b>Пн–Вс 9:00–21:00</b> <span class="muted" style="font-size:12px">(уточнить)</span></div></div>
       </div>
       <div class="c-btns" style="margin-top:12px">

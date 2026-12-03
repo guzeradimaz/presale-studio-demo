@@ -8,6 +8,7 @@ Live: https://guzerchuk.site/demo/presale/
 | --- | --- |
 | `public/index.html` | Commercial proposal (КП): the problem, the offer, embedded demos, packages and price, timeline |
 | `public/site/` | Demo website: price list by car class, online booking, before/after slider, photo-report preview |
+| `public/insta/` | Instagram Direct automation emulator: 24/7 auto-replies, booking in DM, story and comment replies, lead list (brand data in `insta/brand.js`) |
 | `public/bot/` | Telegram bot emulator: booking, car status, before/after photo report with checklist, remarks fixed before handover, daylight handover slots, review routing, master view |
 | `public/tokens.css` | Shared design tokens (dark theme, amber accent, Unbounded + Manrope) |
 | `public/img/` | Stock photos from Wikimedia Commons; see `img/CREDITS.txt` for licenses |

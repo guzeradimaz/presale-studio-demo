@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<title>PRESALE STUDIO: сайт и Telegram-бот · предложение</title>
-<meta name="description" content="Коммерческое предложение для PRESALE STUDIO: сайт с прайсом и онлайн-записью и Telegram-бот с фотоотчётом до выдачи машины. Живые демо и цены.">
+<title>PRESALE STUDIO: сайт, Telegram-бот и автоответ в директ · предложение</title>
+<meta name="description" content="Коммерческое предложение для PRESALE STUDIO: сайт с онлайн-записью, Telegram-бот с фотоотчётом до выдачи и автоответ в директ Instagram 24/7. Живые демо и цены.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ru_RU">
-<meta property="og:title" content="PRESALE STUDIO: сайт и Telegram-бот для студии">
-<meta property="og:description" content="Фотоотчёт до выдачи, дневные слоты, онлайн-запись и отзывы в Google. Живые демо и три пакета с ценами.">
+<meta property="og:title" content="PRESALE STUDIO: сайт, Telegram-бот и автоответ в директ">
+<meta property="og:description" content="Онлайн-запись, фотоотчёт до выдачи, ответы в директ ночью и отзывы в Google. Три живых демо, всё вместе за $490.">
 <meta property="og:image" content="https://guzerchuk.site/demo/presale/img/hero-polish.jpg">
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="854">
@@ -93,14 +93,13 @@ ul.ticks li b{font-weight:600;color:var(--text)}
 ul.ticks li span{color:var(--text2)}
 
 /* demos */
-.tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border:1px solid var(--line);border-radius:12px;background:var(--surface);margin-bottom:16px}
+.tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;padding:4px;border:1px solid var(--line);border-radius:12px;background:var(--surface);margin-bottom:16px}
 .tabs button{height:42px;border:0;border-radius:9px;background:transparent;color:var(--text2);font:600 14px/1 var(--font);cursor:pointer}
 .tabs button[aria-selected="true"]{background:var(--surface2);color:var(--text);box-shadow:inset 0 0 0 1px var(--line)}
 .demos{display:grid;gap:28px}
 .demo{display:flex;flex-direction:column;align-items:center}
 .demo[hidden]{display:none}
 .phone{width:100%;max-width:340px;padding:10px;border-radius:44px;background:#08090A;border:1px solid #2E3238;position:relative}
-.phone::before{content:"";position:absolute;top:18px;left:50%;width:84px;height:22px;margin-left:-42px;border-radius:12px;background:#08090A;z-index:2}
 .screen{position:relative;width:100%;border-radius:34px;overflow:hidden;background:var(--surface);aspect-ratio:390/780}
 .screen iframe{position:absolute;top:0;left:0;width:390px;height:780px;border:0;transform-origin:0 0;transform:scale(var(--s,.82));background:var(--bg)}
 .demo .cap{max-width:340px;width:100%;margin-top:16px}
@@ -131,6 +130,25 @@ ol.steps li span{font-size:14.5px;color:var(--text2);line-height:1.35}
 .flow.good li:last-child .dot{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .flow.good li:last-child span{color:var(--text)}
 .flow-note{margin-top:14px;color:var(--text2);font-size:14px}
+
+/* pricing */
+.main-pk{position:relative;padding:30px 20px 20px;border-color:var(--accent);display:grid;gap:18px}
+.main-pk .badge{position:absolute;top:-11px;left:20px;background:var(--accent);color:var(--accent-ink);font:700 11px/1 var(--font);letter-spacing:.08em;text-transform:uppercase;padding:6px 9px;border-radius:7px}
+.main-pk h3{font-size:20px}
+.main-pk .price{display:flex;align-items:baseline;gap:12px;margin:14px 0 6px}
+.main-pk .price b{font:600 46px/1 var(--font-head);letter-spacing:-.02em}
+.main-pk .price s{color:var(--muted);font-size:18px}
+.main-pk .term{display:flex;align-items:center;gap:6px;color:var(--text2);font-size:14px;margin-bottom:18px}
+.main-pk .term .ico{width:16px;height:16px;color:var(--muted)}
+.main-pk ul.ticks li{font-size:14.5px}
+.sep-h{font-size:15px;margin:32px 0 12px}
+.pk-mini{display:grid;gap:8px}
+.pk-mini .card{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 16px}
+.pk-mini b{display:block;font-weight:600;font-size:15px}
+.pk-mini small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.pk-mini em{font:600 20px/1 var(--font-head);font-style:normal;white-space:nowrap}
+.fine-note{margin-top:12px;font-size:12.5px;color:var(--muted)}
+.flow-h{font-size:17px;margin:44px 0 14px}
 
 /* packages */
 .pk{display:grid;gap:12px}
@@ -197,7 +215,6 @@ footer a{color:var(--text2)}
   .s-head{margin-bottom:32px}
   .s-head h2{font-size:30px}
   .obs{grid-template-columns:repeat(3,1fr)}
-  .offer{grid-template-columns:1fr 1fr}
   .offer .ph{height:210px}
   .offer .body{padding:24px}
   .flows{grid-template-columns:1fr 1fr}
@@ -213,17 +230,30 @@ footer a{color:var(--text2)}
   .cta .actions{grid-template-columns:auto auto;justify-content:start}
   .cta .actions .btn{width:auto;padding:0 28px}
 }
-@media (min-width:900px){
-  .pk{grid-template-columns:repeat(3,1fr);align-items:stretch}
+@media (min-width:720px){
+  .main-pk{grid-template-columns:260px 1fr;gap:32px;padding:34px 28px 24px}
+  .main-pk ul.ticks li:first-child{border-top:0;padding-top:0}
+  .pk-mini{grid-template-columns:repeat(3,1fr);gap:12px}
+  .pk-mini .card{flex-direction:column;align-items:flex-start;padding:18px}
+  .pk-mini em{margin-top:6px}
+}
+@media (min-width:1000px){
+  .offer{grid-template-columns:repeat(3,1fr)}
+  .offer .ph{height:180px}
+}
+@media (min-width:1100px){
   .tabs{display:none}
-  .demos{grid-template-columns:1fr 1fr;gap:40px;max-width:820px;margin:0 auto}
+  .demos{grid-template-columns:repeat(3,1fr);gap:36px}
   .demo[hidden]{display:flex}
+}
+@media (min-width:720px) and (max-width:999px){
+  .offer{max-width:620px}
 }
 @media (min-width:1024px){
   .hero h1{font-size:44px}
 }
-@media (max-width:899px){
-  .pk{max-width:520px}
+@media (max-width:1099px){
+  .demo .phone{max-width:340px}
 }
 @media (max-width:360px){
   .hero h1{font-size:22px}
@@ -277,10 +307,10 @@ footer a{color:var(--text2)}
   <div class="wrap">
     <span class="eyebrow">Детейлинг · Ждановичи</span>
     <h1>Работу PRESALE STUDIO хвалят и ставят 4.9 в Google. Клиентов студия теряет <em>в момент выдачи машины</em> и в интернете.</h1>
-    <p class="sub">Предлагаю сайт с прайсом и онлайн-записью и Telegram-бота, который показывает клиенту результат до выдачи. Оба демо можно открыть и потрогать прямо сейчас.</p>
+    <p class="sub">Предлагаю три связанные части: сайт с онлайн-записью, Telegram-бота с фотоотчётом до выдачи и автоответ в директ Instagram, который записывает клиентов даже ночью. Все три демо можно открыть и потрогать прямо сейчас.</p>
     <div class="actions">
-      <a class="btn" href="./site/" target="_blank" rel="noopener"><svg class="ico"><use href="#i-globe"/></svg>Открыть демо сайта</a>
-      <a class="btn ghost" href="./bot/" target="_blank" rel="noopener"><svg class="ico"><use href="#i-send"/></svg>Открыть демо бота</a>
+      <a class="btn" href="#demo"><svg class="ico"><use href="#i-arrow"/></svg>Смотреть три живых демо</a>
+      <a class="btn ghost" href="#price"><svg class="ico"><use href="#i-tag"/></svg>Всё вместе за $490</a>
     </div>
     <div class="facts">
       <div class="fact"><svg class="ico"><use href="#i-star"/></svg><span><b>4.9</b> в Google</span></div>
@@ -306,7 +336,7 @@ footer a{color:var(--text2)}
     <div class="obs">
       <article class="card">
         <div class="k"><span class="ic-box"><svg class="ico"><use href="#i-globe"/></svg></span><h3>Сайта нет</h3></div>
-        <p>Google ведёт в Instagram. Цен и записи в поиске и на картах нет. Человек, который сравнивает студии вечером, уходит туда, где цену видно сразу.</p>
+        <p>Google ведёт в Instagram, другого канала в интернете нет. Цен и записи в поиске и на картах нет. Человек, который сравнивает студии вечером, уходит туда, где цену видно сразу.</p>
         <p class="cost"><b>Итог:</b> часть заявок из поиска не доходит до звонка.</p>
       </article>
       <article class="card hot">
@@ -315,9 +345,9 @@ footer a{color:var(--text2)}
         <p class="cost"><b>Цена вопроса:</b> отзывов немного, поэтому одна единица заметно тянет рейтинг вниз. Новые клиенты читают свежие отзывы первыми.</p>
       </article>
       <article class="card">
-        <div class="k"><span class="ic-box"><svg class="ico"><use href="#i-chat"/></svg></span><h3>Запись через звонки и директ</h3></div>
-        <p>Каждую запись мастер ведёт вручную, часто прямо во время работы. Напоминаний клиенту нет, свободное время со стороны не видно.</p>
-        <p class="cost"><b>Итог:</b> пропущенные звонки, неявки, пустые окна в графике.</p>
+        <div class="k"><span class="ic-box"><svg class="ico"><use href="#i-moon"/></svg></span><h3>Директ ночью молчит</h3></div>
+        <p>Instagram для студии единственный канал, и вся запись держится на нём и на звонках. Вопрос «сколько стоит?» часто приходит вечером и ночью, когда мастера отдыхают. Скорее всего, такие сообщения ждут ответа до утра, а клиент к утру уже записан в другое место.</p>
+        <p class="cost"><b>Риск:</b> заявки теряются в часы, когда люди чаще всего выбирают студию. Напоминаний о визите нет, свободное время со стороны не видно.</p>
       </article>
     </div>
   </div>
@@ -328,21 +358,20 @@ footer a{color:var(--text2)}
     <div class="s-head">
       <span class="num">02</span>
       <h2>Что предлагаю</h2>
-      <p>Две части. Работают по отдельности, но лучше вместе: сайт приводит клиента, бот ведёт его до выдачи и отзыва.</p>
+      <p>Три части, которые работают как одна система: директ и сайт находят клиента и записывают его, бот ведёт до выдачи машины и отзыва.</p>
     </div>
     <div class="offer">
       <article class="card">
         <div class="ph" style="background-image:url(./img/wash-bay.jpg)"></div>
         <div class="body">
           <span class="tag">Часть 1</span>
-          <h3>Сайт</h3>
+          <h3>Сайт с онлайн-записью</h3>
           <p>Чтобы студию находили в Google и сразу видели цены.</p>
           <ul class="ticks">
             <li><svg class="ico"><use href="#i-tag"/></svg><span><b>Прайс по классу машины.</b> Седан, кроссовер, внедорожник: клиент сразу видит свою цену.</span></li>
             <li><svg class="ico"><use href="#i-cal"/></svg><span><b>Онлайн-запись.</b> Услуга, дата, время, телефон. Заявка приходит мастеру в Telegram.</span></li>
             <li><svg class="ico"><use href="#i-image"/></svg><span><b>Галерея до/после.</b> Ваши работы вместо стоковых фото.</span></li>
-            <li><svg class="ico"><use href="#i-star"/></svg><span><b>Ссылки на Google и Instagram.</b> Рейтинг и отзывы на виду.</span></li>
-            <li><svg class="ico"><use href="#i-search"/></svg><span><b>Поиск и карты.</b> Сайт привязан к карточке в Google Картах и индексируется.</span></li>
+            <li><svg class="ico"><use href="#i-search"/></svg><span><b>Поиск и карты.</b> Сайт привязан к карточке в Google Картах, рядом рейтинг 4.9.</span></li>
           </ul>
         </div>
       </article>
@@ -354,11 +383,25 @@ footer a{color:var(--text2)}
           <p>Чтобы клиент видел результат до того, как заберёт машину.</p>
           <ul class="ticks">
             <li><svg class="ico"><use href="#i-bell"/></svg><span><b>Запись и напоминания.</b> За день и за 2 часа до визита.</span></li>
-            <li><svg class="ico"><use href="#i-camera"/></svg><span><b>Фотоотчёт до/после с чек-листом.</b> Мастер снимает салон по пунктам: пороги, коврики, под сиденьями, багажник.</span></li>
+            <li><svg class="ico"><use href="#i-camera"/></svg><span><b>Фотоотчёт до/после перед выдачей.</b> Мастер снимает салон по чек-листу: пороги, коврики, под сиденьями, багажник.</span></li>
             <li><svg class="ico"><use href="#i-wrench"/></svg><span><b>Замечание до выдачи.</b> Клиент отмечает, что не так, и это исправляют, пока машина ещё в боксе.</span></li>
-            <li><svg class="ico"><use href="#i-sun"/></svg><span><b>Дневные слоты выдачи.</b> Клиент выбирает время, когда всё видно при свете.</span></li>
-            <li><svg class="ico"><use href="#i-lock"/></svg><span><b>Сбор отзывов.</b> 5★ ведут в Google. 1–3★ уходят лично руководителю, а не в публичную ленту.</span></li>
+            <li><svg class="ico"><use href="#i-lock"/></svg><span><b>Отзывы.</b> 5★ ведут в Google. 1–3★ уходят лично руководителю, а не в публичную ленту.</span></li>
           </ul>
+        </div>
+      </article>
+      <article class="card">
+        <div class="ph" style="background-image:url(./img/headlight.jpg)"></div>
+        <div class="body">
+          <span class="tag">Часть 3</span>
+          <h3>Автоматизация заявок в Instagram</h3>
+          <p>Чтобы ночное сообщение в директ превращалось в запись, а не в потерянного клиента.</p>
+          <ul class="ticks">
+            <li><svg class="ico"><use href="#i-moon"/></svg><span><b>Автоответ в директ 24/7.</b> Ответ за секунды в любое время, даже в 23:47.</span></li>
+            <li><svg class="ico"><use href="#i-tag"/></svg><span><b>Прайс, запись, фото работ.</b> Цена по классу машины, свободное время и примеры работ прямо в переписке.</span></li>
+            <li><svg class="ico"><use href="#i-chat"/></svg><span><b>Сторис и комментарии.</b> Ответ на историю или «цена?» под постом: прайс сразу уходит человеку в директ.</span></li>
+            <li><svg class="ico"><use href="#i-list"/></svg><span><b>Заявки сразу мастеру.</b> Список с именем, телефоном и временем. «Подтвердить» в одно касание.</span></li>
+          </ul>
+          <p class="fine-note">Работает через официальный API Meta для бизнес-аккаунтов Instagram.</p>
         </div>
       </article>
     </div>
@@ -370,11 +413,12 @@ footer a{color:var(--text2)}
     <div class="s-head">
       <span class="num">03</span>
       <h2>Живые демо</h2>
-      <p>Это рабочие прототипы, а не картинки. Можно нажимать.</p>
+      <p>Это рабочие прототипы, а не картинки. Можно нажимать и писать.</p>
     </div>
     <div class="tabs" role="tablist" aria-label="Демо">
       <button role="tab" aria-selected="true" data-tab="site">Сайт</button>
       <button role="tab" aria-selected="false" data-tab="bot">Telegram-бот</button>
+      <button role="tab" aria-selected="false" data-tab="insta">Директ</button>
     </div>
     <div class="demos">
       <div class="demo" data-demo="site">
@@ -393,6 +437,14 @@ footer a{color:var(--text2)}
           <a class="open" href="./bot/" target="_blank" rel="noopener">Открыть на весь экран <svg class="ico"><use href="#i-ext"/></svg></a>
         </div>
       </div>
+      <div class="demo" data-demo="insta">
+        <div class="phone"><div class="screen"><iframe src="./insta/" title="Демо автоответа в директ" loading="lazy"></iframe></div></div>
+        <div class="cap">
+          <h3>Директ Instagram</h3>
+          <p>Напишите <q>Сколько стоит химчистка?</q> и запишитесь прямо в переписке. Потом откройте вкладку <q>Мастер</q>: заявка уже там.</p>
+          <a class="open" href="./insta/" target="_blank" rel="noopener">Открыть на весь экран <svg class="ico"><use href="#i-ext"/></svg></a>
+        </div>
+      </div>
     </div>
   </div>
 </section>
@@ -401,8 +453,8 @@ footer a{color:var(--text2)}
   <div class="wrap">
     <div class="s-head">
       <span class="num">04</span>
-      <h2>Как это закрывает тот отзыв</h2>
-      <p>Тот же заказ на химчистку, два варианта выдачи.</p>
+      <h2>Как это закрывает тот отзыв и ночные заявки</h2>
+      <p>Два момента, где студия сейчас, скорее всего, теряет клиентов: выдача машины и сообщение в директ вне рабочего времени.</p>
     </div>
     <div class="flows">
       <div class="card flow bad">
@@ -426,6 +478,28 @@ footer a{color:var(--text2)}
       </div>
     </div>
     <p class="flow-note">Если клиент всё же недоволен, оценка 1–3★ приходит руководителю в личные сообщения. Есть шанс решить вопрос до того, как он появится в Google.</p>
+    <h3 class="flow-h">Сообщение в директ в 23:47</h3>
+    <div class="flows">
+      <div class="card flow bad">
+        <div class="fh"><h3>Сейчас</h3><span class="pill">Клиент потерян</span></div>
+        <ol class="steps">
+          <li><span class="dot"><svg class="ico"><use href="#i-chat"/></svg></span><span>Пишут в директ: «Сколько стоит химчистка?»</span></li>
+          <li><span class="dot"><svg class="ico"><use href="#i-moon"/></svg></span><span>Студия закрыта, ответ будет утром</span></li>
+          <li><span class="dot"><svg class="ico"><use href="#i-search"/></svg></span><span>Человек пишет в ещё две студии</span></li>
+          <li><span class="dot"><svg class="ico"><use href="#i-alert"/></svg></span><span>Утром он уже записан у тех, кто ответил первым</span></li>
+        </ol>
+      </div>
+      <div class="card flow good">
+        <div class="fh"><h3>С автоответом</h3><span class="pill">Запись к утру</span></div>
+        <ol class="steps">
+          <li><span class="dot"><svg class="ico"><use href="#i-chat"/></svg></span><span>Тот же вопрос в 23:47</span></li>
+          <li><span class="dot"><svg class="ico"><use href="#i-clock"/></svg></span><span>Через 3 секунды прайс по классу машины и фото работ</span></li>
+          <li><span class="dot"><svg class="ico"><use href="#i-cal"/></svg></span><span>Запись в переписке: день, время, телефон</span></li>
+          <li><span class="dot"><svg class="ico"><use href="#i-list"/></svg></span><span>В 9:00 заявка у мастера, «Подтвердить» в одно касание</span></li>
+          <li><span class="dot"><svg class="ico"><use href="#i-car"/></svg></span><span>Клиент приезжает в студию</span></li>
+        </ol>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -433,54 +507,35 @@ footer a{color:var(--text2)}
   <div class="wrap">
     <div class="s-head">
       <span class="num">05</span>
-      <h2>Пакеты и цены</h2>
+      <h2>Цена</h2>
+      <p>Минимальная стартовая цена. Всё вместе выходит дешевле, чем три части по отдельности.</p>
     </div>
-    <div class="offer-label"><i></i>Текущее предложение, декабрь 2026</div>
-    <div class="pk">
-      <article class="card">
-        <h3>Сайт</h3>
-        <div class="price"><b>$400</b></div>
-        <div class="term"><svg class="ico"><use href="#i-clock"/></svg>5–7 дней</div>
-        <ul class="ticks">
-          <li><svg class="ico"><use href="#i-check"/></svg><span>Сайт-визитка с прайсом по классам машин</span></li>
-          <li><svg class="ico"><use href="#i-check"/></svg><span>Онлайн-запись, заявки в Telegram</span></li>
-          <li><svg class="ico"><use href="#i-check"/></svg><span>Галерея до/после</span></li>
-          <li><svg class="ico"><use href="#i-check"/></svg><span>Подключение к Google Картам</span></li>
-        </ul>
-        <a class="btn ghost" href="https://t.me/guzerchuk" target="_blank" rel="noopener">Обсудить</a>
-      </article>
-      <article class="card rec">
-        <span class="badge">Рекомендую</span>
-        <h3>Сайт + бот</h3>
-        <div class="price"><b>$900</b></div>
-        <div class="term"><svg class="ico"><use href="#i-clock"/></svg>2 недели</div>
-        <ul class="ticks">
-          <li><svg class="ico"><use href="#i-check"/></svg><span>Всё из пакета «Сайт»</span></li>
-          <li><svg class="ico"><use href="#i-check"/></svg><span>Telegram-бот: запись и напоминания</span></li>
-          <li><svg class="ico"><use href="#i-check"/></svg><span>Фотоотчёт до/после с чек-листом, замечания до выдачи</span></li>
-          <li><svg class="ico"><use href="#i-check"/></svg><span>Дневные слоты выдачи и сбор отзывов</span></li>
-          <li><svg class="ico"><use href="#i-check"/></svg><span>Панель мастера прямо в боте</span></li>
-        </ul>
-        <a class="btn" href="https://t.me/guzerchuk" target="_blank" rel="noopener">Обсудить этот пакет</a>
-      </article>
-      <article class="card">
-        <h3>Под ключ</h3>
-        <div class="price"><b>$1&nbsp;500</b></div>
-        <div class="term"><svg class="ico"><use href="#i-clock"/></svg>3 недели</div>
-        <ul class="ticks">
-          <li><svg class="ico"><use href="#i-check"/></svg><span>Всё из пакета «Сайт + бот»</span></li>
-          <li><svg class="ico"><use href="#i-check"/></svg><span>CRM клиентов и история каждой машины</span></li>
-          <li><svg class="ico"><use href="#i-check"/></svg><span>Напоминания о повторной мойке и обновлении керамики</span></li>
-          <li><svg class="ico"><use href="#i-check"/></svg><span>Рассылки по базе клиентов</span></li>
-          <li><svg class="ico"><use href="#i-check"/></svg><span>Аналитика: записи, выручка, оценки</span></li>
-        </ul>
-        <a class="btn ghost" href="https://t.me/guzerchuk" target="_blank" rel="noopener">Обсудить</a>
-      </article>
+    <div class="offer-label"><i></i>Стартовая цена, декабрь 2026</div>
+    <article class="card main-pk">
+      <span class="badge">Рекомендую</span>
+      <div class="mp-l">
+        <h3>Всё вместе</h3>
+        <div class="price"><b>$490</b><s>$600</s></div>
+        <div class="term"><svg class="ico"><use href="#i-clock"/></svg>Запуск за 10–14 дней</div>
+        <a class="btn" href="https://t.me/guzerchuk" target="_blank" rel="noopener"><svg class="ico"><use href="#i-send"/></svg>Обсудить</a>
+      </div>
+      <ul class="ticks">
+        <li><svg class="ico"><use href="#i-globe"/></svg><span><b>Сайт с онлайн-записью.</b> Прайс по классу машины, галерея до/после, Google Карты.</span></li>
+        <li><svg class="ico"><use href="#i-camera"/></svg><span><b>Telegram-бот.</b> Запись, напоминания, фотоотчёт до/после перед выдачей, отзывы: 5★ в Google, 1–3★ руководителю.</span></li>
+        <li><svg class="ico"><use href="#i-chat"/></svg><span><b>Автоматизация директа.</b> Автоответ 24/7: прайс, запись, фото работ, ответы на сторис и комментарии. Заявки сразу мастеру.</span></li>
+        <li><svg class="ico"><use href="#i-check"/></svg><span><b>Всё связано.</b> Заявки с сайта, из директа и из бота приходят в одно место.</span></li>
+      </ul>
+    </article>
+    <h3 class="sep-h">Можно по отдельности</h3>
+    <div class="pk-mini">
+      <div class="card"><span><b>Сайт с онлайн-записью</b><small>прайс, запись, галерея, карты</small></span><em>$250</em></div>
+      <div class="card"><span><b>Telegram-бот</b><small>запись, фотоотчёт, отзывы</small></span><em>$200</em></div>
+      <div class="card"><span><b>Автоматизация директа</b><small>автоответ 24/7, заявки мастеру</small></span><em>$150</em></div>
     </div>
     <div class="terms">
-      <div><svg class="ico"><use href="#i-server"/></svg><span><b>Хостинг и поддержка</b> по желанию: $30 в месяц.</span></div>
-      <div><svg class="ico"><use href="#i-card"/></svg><span><b>Оплата:</b> 50% перед стартом, 50% после запуска.</span></div>
+      <div><svg class="ico"><use href="#i-card"/></svg><span><b>Оплата 50/50:</b> половина перед стартом, половина после запуска.</span></div>
       <div><svg class="ico"><use href="#i-doc"/></svg><span><b>Цена фиксируется в договоре</b> и не меняется по ходу работы.</span></div>
+      <div><svg class="ico"><use href="#i-server"/></svg><span><b>Хостинг и поддержка</b> по желанию: $20 в месяц. <b>Первый месяц бесплатно.</b></span></div>
     </div>
   </div>
 </section>
@@ -492,10 +547,10 @@ footer a{color:var(--text2)}
       <h2>Как будем работать</h2>
     </div>
     <ol class="tl">
-      <li><span class="n">1</span><h3>Созвон на 15 минут</h3><p>Уточняем услуги, цены и как сейчас проходит выдача.</p></li>
+      <li><span class="n">1</span><h3>Созвон на 15 минут</h3><p>Уточняем услуги, цены, как сейчас проходит выдача и кто отвечает в директ.</p></li>
       <li><span class="n">2</span><h3>Дизайн и прайс</h3><p>За 2–3 дня показываю дизайн и собранный прайс на согласование.</p></li>
-      <li><span class="n">3</span><h3>Запуск</h3><p>Сайт и бот на вашем домене и аккаунте. Проверяем на реальной записи.</p></li>
-      <li><span class="n">4</span><h3>Обучение мастеров</h3><p>30 минут: как отправить фотоотчёт и отметить чек-лист с телефона.</p></li>
+      <li><span class="n">3</span><h3>Запуск за 10–14 дней</h3><p>Сайт на вашем домене, бот в Telegram, автоответ подключаем к Instagram студии. Проверяем на реальной записи.</p></li>
+      <li><span class="n">4</span><h3>Обучение мастеров</h3><p>30 минут: как подтвердить заявку из директа, отправить фотоотчёт и отметить чек-лист с телефона.</p></li>
     </ol>
   </div>
 </section>
@@ -526,7 +581,7 @@ footer a{color:var(--text2)}
     </div>
     <div class="disclaimer">
       <svg class="ico"><use href="#i-info"/></svg>
-      <span>Демо сделаны без участия студии, чтобы показать идею. Фотографии стоковые (Wikimedia Commons), цены в демо условные. В рабочей версии будут ваши фото и ваш прайс.</span>
+      <span>Демо сделаны без участия студии, чтобы показать идею. Демо директа — эмуляция, а не официальный аккаунт студии. Фотографии стоковые (Wikimedia Commons), цены и заявки в демо условные. В рабочей версии будут ваши фото и ваш прайс.</span>
     </div>
   </div>
 </section>
